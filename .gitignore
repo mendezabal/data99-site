@@ -10,6 +10,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.github/scripts/fonts/
 
 # OS files
 .DS_Store

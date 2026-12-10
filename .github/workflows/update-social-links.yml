@@ -1,0 +1,58 @@
+name: Data99 — Atualizar Links Sociais no Blog
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Slug do artigo em blog/<slug>.html"
+        required: true
+      linkedin_url:
+        description: "URL publicada do post no LinkedIn"
+        required: false
+        default: ""
+      instagram_url:
+        description: "URL publicada do carrossel no Instagram"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  update-social-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Atualizar bloco de links do LinkedIn e Instagram no artigo
+        env:
+          SLUG: ${{ github.event.inputs.slug }}
+          LINKEDIN_URL: ${{ github.event.inputs.linkedin_url }}
+          INSTAGRAM_URL: ${{ github.event.inputs.instagram_url }}
+        run: |
+          python .github/scripts/update_social_links.py \
+            --slug "$SLUG" \
+            --linkedin-url "$LINKEDIN_URL" \
+            --instagram-url "$INSTAGRAM_URL"
+
+      - name: Commit e push para main (Netlify publica automaticamente)
+        env:
+          SLUG: ${{ github.event.inputs.slug }}
+        run: |
+          git config user.name "Data99 Bot"
+          git config user.email "marcelo@data99.com.br"
+          git add "blog/${SLUG}.html"
+          if git diff --cached --quiet; then
+            echo "Sem alterações para commitar."
+          else
+            git commit -m "chore(blog): adicionar links do LinkedIn e Instagram em ${SLUG}"
+            git push origin main
+          fi

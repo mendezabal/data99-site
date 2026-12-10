@@ -1,0 +1,106 @@
+name: Data99 — Conteúdo Semanal IA na Gestão
+
+on:
+  schedule:
+    # Toda segunda-feira às 07:30 (Horário de Brasília = 10:30 UTC)
+    - cron: "30 10 * * 1"
+  workflow_dispatch:
+    inputs:
+      exclude_topic:
+        description: "Opcional: tema/palavra-chave a evitar (usado no botão Trocar Pauta)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-weekly-draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências Python
+        run: pip install -r .github/scripts/requirements.txt
+
+      - name: Baixar fontes oficiais Data99 (fallback automático para DejaVu)
+        run: |
+          mkdir -p .github/scripts/fonts
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/spacegrotesk/static/SpaceGrotesk-Bold.ttf" -o .github/scripts/fonts/SpaceGrotesk-Bold.ttf || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/plusjakartasans/static/PlusJakartaSans-Regular.ttf" -o .github/scripts/fonts/PlusJakartaSans-Regular.ttf || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/plusjakartasans/static/PlusJakartaSans-Bold.ttf" -o .github/scripts/fonts/PlusJakartaSans-Bold.ttf || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/jetbrainsmono/static/JetBrainsMono-Bold.ttf" -o .github/scripts/fonts/JetBrainsMono-Bold.ttf || true
+
+      - name: Gerar rascunho semanal (Notícias + Gemini + Blog + Carrossel)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EXCLUDE_TOPIC: ${{ github.event.inputs.exclude_topic || '' }}
+        run: python .github/scripts/generate_weekly_draft.py
+
+      - name: Criar branch de rascunho e abrir Pull Request
+        id: create_pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SLUG=$(python -c "import json; print(json.load(open('.github/state/latest_draft.json', encoding='utf-8'))['slug'])")
+          TITLE=$(python -c "import json; print(json.load(open('.github/state/latest_draft.json', encoding='utf-8'))['title'])")
+          BRANCH="draft/${SLUG}-${GITHUB_RUN_ID}"
+
+          # Remover fontes temporárias antes do commit
+          rm -rf .github/scripts/fonts
+
+          git config user.name "Data99 Bot"
+          git config user.email "marcelo@data99.com.br"
+          git checkout -b "$BRANCH"
+          git add assets/ blog/ blog.html sitemap.xml feed.xml .github/state/
+          git commit -m "draft(blog): ${TITLE}"
+          git push -u origin "$BRANCH"
+
+          PR_URL=$(gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "Rascunho Semanal: ${TITLE}" \
+            --body "Rascunho automático gerado pela automação de segunda-feira da Data99.\n\nAprove pelo botão no e-mail do Make.com (ou faça merge manual deste PR).")
+
+          PR_NUMBER=$(echo "$PR_URL" | grep -oE '[0-9]+$')
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Notificar Make.com para enviar e-mail de aprovação 1-clique
+        if: ${{ secrets.MAKE_DRAFT_WEBHOOK_URL != '' }}
+        env:
+          MAKE_DRAFT_WEBHOOK_URL: ${{ secrets.MAKE_DRAFT_WEBHOOK_URL }}
+          PR_NUMBER: ${{ steps.create_pr.outputs.pr_number }}
+          PR_URL: ${{ steps.create_pr.outputs.pr_url }}
+          BRANCH: ${{ steps.create_pr.outputs.branch }}
+        run: |
+          python - << 'PY'
+          import json, os, requests
+
+          payload = json.load(open(".github/state/latest_draft.json", encoding="utf-8"))
+          pr_num = os.environ["PR_NUMBER"]
+          preview_base = f"https://deploy-preview-{pr_num}--data99-site.netlify.app"
+
+          payload["pr_number"] = int(pr_num)
+          payload["pr_url"] = os.environ["PR_URL"]
+          payload["branch"] = os.environ["BRANCH"]
+          payload["preview_blog_url"] = f"{preview_base}/blog/{payload['slug']}.html"
+          payload["preview_cover_url"] = f"{preview_base}/{payload['blog_cover_path']}"
+          payload["preview_slides_urls"] = [f"{preview_base}/{p}" for p in payload["slides_paths"]]
+          payload["preview_linkedin_pdf_url"] = f"{preview_base}/{payload['linkedin_pdf_path']}"
+
+          resp = requests.post(os.environ["MAKE_DRAFT_WEBHOOK_URL"], json=payload, timeout=30)
+          resp.raise_for_status()
+          print("[ok] Payload enviado ao Make.com:", resp.status_code)
+          PY

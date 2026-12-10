@@ -55,7 +55,6 @@ jobs:
           TITLE=$(python -c "import json; print(json.load(open('.github/state/latest_draft.json', encoding='utf-8'))['title'])")
           BRANCH="draft/${SLUG}-${GITHUB_RUN_ID}"
 
-          # Remover fontes temporárias antes do commit
           rm -rf .github/scripts/fonts
 
           git config user.name "Data99 Bot"
@@ -69,7 +68,7 @@ jobs:
             --base main \
             --head "$BRANCH" \
             --title "Rascunho Semanal: ${TITLE}" \
-            --body "Rascunho automático gerado pela automação de segunda-feira da Data99.\n\nAprove pelo botão no e-mail do Make.com (ou faça merge manual deste PR).")
+            --body "Rascunho automático gerado pela automação de segunda-feira da Data99. Aprove pelo botão no e-mail do Make.com ou faça merge manual deste PR.")
 
           PR_NUMBER=$(echo "$PR_URL" | grep -oE '[0-9]+$')
           echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
@@ -78,29 +77,9 @@ jobs:
           echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
       - name: Notificar Make.com para enviar e-mail de aprovação 1-clique
-        if: ${{ secrets.MAKE_DRAFT_WEBHOOK_URL != '' }}
         env:
           MAKE_DRAFT_WEBHOOK_URL: ${{ secrets.MAKE_DRAFT_WEBHOOK_URL }}
           PR_NUMBER: ${{ steps.create_pr.outputs.pr_number }}
           PR_URL: ${{ steps.create_pr.outputs.pr_url }}
           BRANCH: ${{ steps.create_pr.outputs.branch }}
-        run: |
-          python - << 'PY'
-          import json, os, requests
-
-          payload = json.load(open(".github/state/latest_draft.json", encoding="utf-8"))
-          pr_num = os.environ["PR_NUMBER"]
-          preview_base = f"https://deploy-preview-{pr_num}--data99-site.netlify.app"
-
-          payload["pr_number"] = int(pr_num)
-          payload["pr_url"] = os.environ["PR_URL"]
-          payload["branch"] = os.environ["BRANCH"]
-          payload["preview_blog_url"] = f"{preview_base}/blog/{payload['slug']}.html"
-          payload["preview_cover_url"] = f"{preview_base}/{payload['blog_cover_path']}"
-          payload["preview_slides_urls"] = [f"{preview_base}/{p}" for p in payload["slides_paths"]]
-          payload["preview_linkedin_pdf_url"] = f"{preview_base}/{payload['linkedin_pdf_path']}"
-
-          resp = requests.post(os.environ["MAKE_DRAFT_WEBHOOK_URL"], json=payload, timeout=30)
-          resp.raise_for_status()
-          print("[ok] Payload enviado ao Make.com:", resp.status_code)
-          PY
+        run: python .github/scripts/notify_make.py

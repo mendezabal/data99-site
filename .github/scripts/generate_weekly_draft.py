@@ -50,16 +50,82 @@ RSS_QUERIES = [
     "inteligência artificial PME negócios gestão when:7d",
 ]
 
-TEXT_MODELS = [
-    os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash"),
+TEXT_MODELS_FALLBACK = [
+    os.getenv("GEMINI_TEXT_MODEL", "").strip(),
+    "gemini-3-flash-preview",
+    "gemini-3.1-flash",
+    "gemini-3-flash",
+    "gemini-2.5-flash",
     "gemini-2.5-pro",
-    "gemini-2.0-flash",
 ]
 
-IMAGE_MODELS = [
-    os.getenv("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview"),
+IMAGE_MODELS_FALLBACK = [
+    os.getenv("GEMINI_IMAGE_MODEL", "").strip(),
+    "gemini-3.1-flash-image-preview",
+    "gemini-3.1-flash-image",
+    "gemini-3-pro-image-preview",
     "gemini-2.5-flash-image",
 ]
+
+
+def discover_gemini_models(api_key: str):
+    """Query live /v1beta/models so the pipeline never breaks when Google upgrades model IDs."""
+    text_candidates: List[str] = [m for m in TEXT_MODELS_FALLBACK if m]
+    image_candidates: List[str] = [m for m in IMAGE_MODELS_FALLBACK if m]
+
+    try:
+        resp = requests.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            params={"key": api_key, "pageSize": 100},
+            timeout=25,
+        )
+        resp.raise_for_status()
+        models = resp.json().get("models", [])
+    except Exception as exc:
+        print(f"[warn] Não foi possível listar modelos do Gemini ({exc}); usando lista padrão.")
+        return list(dict.fromkeys(text_candidates)), list(dict.fromkeys(image_candidates))
+
+    live_text: List[str] = []
+    live_image: List[str] = []
+    skip_words = ("embedding", "aqa", "tts", "audio", "robotics", "computer-use", "deep-research", "veo", "lyria")
+
+    for m in models:
+        methods = m.get("supportedGenerationMethods") or []
+        if "generateContent" not in methods:
+            continue
+        raw_name = (m.get("name") or "").replace("models/", "").strip()
+        low = raw_name.lower()
+        if not low.startswith("gemini-"):
+            continue
+        if any(w in low for w in skip_words):
+            continue
+        if "image" in low:
+            live_image.append(raw_name)
+        else:
+            live_text.append(raw_name)
+
+    def sort_key(name: str):
+        low = name.lower()
+        # Prefer newer major.minor versions first, then flash over pro, then non-lite, then stable over preview
+        nums = [int(n) for n in re.findall(r"\d+", low)[:2]]
+        ver = (nums[0] if len(nums) > 0 else 0, nums[1] if len(nums) > 1 else 0)
+        is_flash = 1 if "flash" in low and "lite" not in low else 0
+        is_pro = 1 if "pro" in low else 0
+        not_lite = 0 if "lite" in low else 1
+        not_exp = 0 if ("exp" in low or "thinking" in low) else 1
+        return (ver, is_flash, not_lite, is_pro, not_exp, name)
+
+    live_text.sort(key=sort_key, reverse=True)
+    live_image.sort(key=sort_key, reverse=True)
+
+    print(f"[info] Modelos texto ativos detectados: {live_text[:6]}")
+    print(f"[info] Modelos imagem ativos detectados: {live_image[:4]}")
+
+    env_text = os.getenv("GEMINI_TEXT_MODEL", "").strip()
+    env_img = os.getenv("GEMINI_IMAGE_MODEL", "").strip()
+    final_text = ([env_text] if env_text else []) + live_text + text_candidates
+    final_img = ([env_img] if env_img else []) + live_image + image_candidates
+    return list(dict.fromkeys(final_text)), list(dict.fromkeys(final_img))
 
 PT_MONTHS = {
     1: "Jan", 2: "Fev", 3: "Mar", 4: "Abr", 5: "Mai", 6: "Jun",
@@ -139,9 +205,9 @@ def fetch_recent_news(exclude_titles: List[str], exclude_topic: str = "") -> Lis
     return candidates[:18]
 
 
-def call_gemini_json(api_key: str, prompt: str) -> Dict:
+def call_gemini_json(api_key: str, prompt: str, models: List[str]) -> Dict:
     last_err = None
-    for model in dict.fromkeys(m for m in TEXT_MODELS if m):
+    for model in models[:8]:
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -152,13 +218,15 @@ def call_gemini_json(api_key: str, prompt: str) -> Dict:
         }
         try:
             resp = requests.post(endpoint, params={"key": api_key}, json=payload, timeout=90)
-            if resp.status_code == 404:
-                print(f"[info] Modelo texto {model} indisponível (404), tentando próximo...")
+            if resp.status_code in (400, 404, 429):
+                print(f"[info] Modelo texto {model} retornou HTTP {resp.status_code}, tentando próximo...")
+                last_err = f"{model}: HTTP {resp.status_code} {resp.text[:200]}"
                 continue
             resp.raise_for_status()
             body = resp.json()
             text = body["candidates"][0]["content"]["parts"][0]["text"]
             text = re.sub(r"^```json\s*|\s*```$", "", text.strip())
+            print(f"[ok] Conteúdo JSON gerado via {model}")
             return json.loads(text)
         except Exception as exc:
             last_err = exc
@@ -166,7 +234,7 @@ def call_gemini_json(api_key: str, prompt: str) -> Dict:
     raise RuntimeError(f"Falha ao chamar Gemini API (texto): {last_err}")
 
 
-def call_gemini_image(api_key: str, image_prompt_en: str, out_raw_path: Path) -> Optional[str]:
+def call_gemini_image(api_key: str, image_prompt_en: str, out_raw_path: Path, models: List[str]) -> Optional[str]:
     """Generate a clean credibility-focused editorial photo using Gemini native image models."""
     full_prompt = (
         f"{image_prompt_en}. "
@@ -176,7 +244,7 @@ def call_gemini_image(api_key: str, image_prompt_en: str, out_raw_path: Path) ->
         "ultra realistic 35mm photography. STRICTLY NO text, NO letters, NO numbers, NO logos, "
         "NO watermarks, NO glowing sci-fi holograms or robot clichés. Landscape 16:9 composition."
     )
-    for model in dict.fromkeys(m for m in IMAGE_MODELS if m):
+    for model in models[:5]:
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
             "contents": [{"parts": [{"text": full_prompt}]}],
@@ -693,9 +761,10 @@ def main() -> None:
         raise SystemExit("Nenhuma notícia recente encontrada no RSS.")
     print(f"      Encontradas {len(news)} notícias candidatas.")
 
-    print("[2/5] Gerando artigo, carrossel e legendas via Google Gemini...")
+    print("[2/5] Detectando modelos ativos e gerando conteúdo via Google Gemini...")
+    text_models, image_models = discover_gemini_models(api_key)
     prompt = build_prompt(news, today.isoformat(), exclude_topic)
-    pkg = call_gemini_json(api_key, prompt)
+    pkg = call_gemini_json(api_key, prompt, text_models)
 
     selected_news = pkg["selected_news"]
     blog = pkg["blog"]
@@ -710,7 +779,12 @@ def main() -> None:
 
     print(f"[3/5] Gerando foto editorial do blog ({slug})...")
     raw_photo_tmp = STATE_DIR / f"raw_{slug}.png"
-    raw_photo = call_gemini_image(api_key, blog.get("image_prompt_en", "Modern corporate executive office"), raw_photo_tmp)
+    raw_photo = call_gemini_image(
+        api_key,
+        blog.get("image_prompt_en", "Modern corporate executive office"),
+        raw_photo_tmp,
+        image_models,
+    )
 
     cover_rel_root = f"assets/blog/{slug}.jpg"
     cover_abs_path = REPO_ROOT / cover_rel_root

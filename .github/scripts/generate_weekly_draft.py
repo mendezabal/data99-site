@@ -773,6 +773,10 @@ def main() -> None:
     }
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     DRAFT_META_FILE.write_text(json.dumps(draft_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Public non-secret manifest so Make.com Scenario 2 can fetch captions & media URLs in 1 HTTP GET
+    (social_dir_abs / "post-data.json").write_text(
+        json.dumps(draft_payload, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(f"[ok] Rascunho concluído! Slug: {slug}")
 
 

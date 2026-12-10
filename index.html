@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07080A">
+  <title>Data99 — Dados. Insights. Decisões.</title>
+  <meta name="description" content="Indicadores e dashboards personalizados integrados ao ERP Omie, sistemas web e aplicativos mobile sob medida e automações para eliminar tarefas repetitivas.">
+
+  <!-- Open Graph & Twitter -->
+  <meta property="og:title" content="Data99 — Dados. Insights. Decisões.">
+  <meta property="og:description" content="Dashboards personalizados integrados ao ERP Omie, sistemas web, aplicativos mobile e automações sob medida.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://data99.com.br/">
+  <meta property="og:image" content="https://data99.com.br/assets/og-data99.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Data99 — Dados. Insights. Decisões.">
+  <meta name="twitter:description" content="Dashboards integrados ao ERP Omie, sistemas web, apps mobile e automações sob medida.">
+  <meta name="twitter:image" content="https://data99.com.br/assets/og-data99.png">
+  <link rel="canonical" href="https://data99.com.br/">
+  <link rel="alternate" type="application/rss+xml" title="Blog Data99 — RSS" href="feed.xml">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://data99.com.br/#organization",
+        "name": "Data99",
+        "url": "https://data99.com.br",
+        "logo": "https://data99.com.br/assets/og-data99.png",
+        "email": "marcelo@data99.com.br",
+        "telephone": "+55-51-99582-7368",
+        "description": "Especialistas em indicadores e dashboards personalizados integrados ao ERP Omie, sistemas web, aplicativos mobile sob medida e automações operacionais.",
+        "sameAs": [
+          "https://www.instagram.com/data99.com.br",
+          "https://www.linkedin.com/company/data99-brasil"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+55-51-99582-7368",
+          "contactType": "sales",
+          "areaServed": "BR",
+          "availableLanguage": ["Portuguese"]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Os dashboards da Data99 se integram automaticamente ao ERP Omie?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim. Somos especialistas no ERP Omie e construímos dashboards personalizados integrados diretamente ao sistema, com atualização automática de indicadores financeiros, comerciais e operacionais."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Preciso trocar meu ERP atual para ter um sistema web ou aplicativo mobile?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Não. Desenvolvemos sistemas web e aplicativos mobile simples, diretos e com os seus parâmetros, integrados ao ERP ou sistema que sua empresa já utiliza hoje."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Quais áreas podem ser atendidas pelos sistemas e aplicativos sob medida?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Atendemos operações de Ordens de Serviço, PCP, Vendas, Financeiro e Projetos, sempre adaptados às regras de negócio da sua empresa."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Quais processos podem ser automatizados pela Data99?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Automatizamos integrações entre ERP, CRM, planilhas e bancos de dados, eliminando tarefas manuais repetitivas que consomem tempo da sua equipe."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Scroll progress indicator -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Ambient background grid & light -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-glow ambient-glow-1"></div>
+    <div class="ambient-glow ambient-glow-2"></div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#inicio" class="brand" aria-label="Data99 — Ir para o início">
+        <img src="assets/logo-data99.svg" alt="Data99" width="112" height="48">
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#dashboards">Dashboards &amp; BI</a>
+        <a href="#sistemas">Sistemas &amp; Apps</a>
+        <a href="#automacoes">Automações</a>
+        <a href="blog.html">Blog</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a
+          href="https://wa.me/5551995827368?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Data99%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.99c-.24.69-1.41 1.31-1.97 1.39-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.31.31-.13.61.17.3.78 1.28 1.67 2.08 1.15 1.03 2.12 1.35 2.42 1.5.3.15.47.12.64-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.17 1.41Z"/></svg>
+          Falar no WhatsApp
+        </a>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menuToggle"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-menu" id="mobileMenu" hidden>
+      <nav class="mobile-nav" aria-label="Navegação mobile">
+        <a href="#dashboards">Dashboards &amp; BI</a>
+        <a href="#sistemas">Sistemas Web &amp; Apps</a>
+        <a href="#automacoes">Automações</a>
+        <a href="blog.html">Blog</a>
+        <a href="#contato">Contato</a>
+        <a
+          href="https://wa.me/5551995827368?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Data99%20e%20gostaria%20de%20conversar."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          Chamar no WhatsApp
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-pill reveal">
+            <span class="live-dot" aria-hidden="true"></span>
+            Inteligência de Dados • Sistemas • Automações
+          </div>
+
+          <h1 class="hero-title reveal" style="--delay: 80ms">
+            <span class="line">DADOS.</span>
+            <span class="line accent-gradient">INSIGHTS.</span>
+            <span class="line">DECISÕES.</span>
+          </h1>
+
+          <p class="hero-subtitle reveal" style="--delay: 160ms">
+            Transformamos os dados da sua operação em <strong>dashboards personalizados</strong>,
+            <strong>aplicativos sob medida</strong> e <strong>automações</strong> que eliminam tarefas manuais.
+          </p>
+
+          <div class="hero-cta reveal" style="--delay: 240ms">
+            <a
+              href="https://wa.me/5551995827368?text=Ol%C3%A1!%20Quero%20entender%20como%20a%20Data99%20pode%20ajudar%20minha%20opera%C3%A7%C3%A3o."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-lg"
+            >
+              Falar com a Data99
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+            <a href="#dashboards" class="btn btn-ghost btn-lg">
+              Explorar soluções
+            </a>
+          </div>
+
+          <div class="hero-trust reveal" style="--delay: 320ms">
+            <div class="trust-item">
+              <span class="trust-mark" aria-hidden="true"></span>
+              Especialistas em <strong>ERP Omie</strong>
+            </div>
+            <div class="trust-item">
+              <span class="trust-mark" aria-hidden="true"></span>
+              Projetos <strong>100% sob medida</strong>
+            </div>
+            <div class="trust-item">
+              <span class="trust-mark" aria-hidden="true"></span>
+              Entrega <strong>ágil e acessível</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Live BI Dashboard Mockup -->
+        <div class="hero-visual reveal" style="--delay: 180ms">
+          <div class="dashboard-shell spotlight-card">
+            <div class="dash-topbar">
+              <div class="dash-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="dash-title">Data99 Analytics • Painel Executivo</div>
+              <div class="dash-sync">
+                <span class="sync-dot" aria-hidden="true"></span>
+                Omie Sync
+              </div>
+            </div>
+
+            <!-- Interactive View Switcher -->
+            <div class="dash-tabs" role="tablist" aria-label="Visualizações do painel">
+              <button type="button" class="dash-tab active" role="tab" aria-selected="true" data-view="financeiro">
+                Financeiro
+              </button>
+              <button type="button" class="dash-tab" role="tab" aria-selected="false" data-view="comercial">
+                Comercial
+              </button>
+              <button type="button" class="dash-tab" role="tab" aria-selected="false" data-view="operacao">
+                Operação
+              </button>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="dash-kpis">
+              <div class="kpi-box">
+                <span class="kpi-label" id="kpiLabel1">Receita Mensal</span>
+                <strong class="kpi-value" id="kpiVal1">R$ 482,9k</strong>
+                <span class="kpi-delta positive" id="kpiDelta1">+24,8%</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" id="kpiLabel2">Margem Líquida</span>
+                <strong class="kpi-value" id="kpiVal2">31,4%</strong>
+                <span class="kpi-delta positive" id="kpiDelta2">+4,2 pp</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" id="kpiLabel3">Inadimplência</span>
+                <strong class="kpi-value" id="kpiVal3">1,8%</strong>
+                <span class="kpi-delta gold" id="kpiDelta3">-38%</span>
+              </div>
+            </div>
+
+            <!-- Animated Trend Chart -->
+            <div class="dash-chart-card">
+              <div class="dash-chart-header">
+                <span id="chartTitle">Evolução de Faturamento &amp; Margem (Últimos 6 meses)</span>
+                <span class="chart-legend">
+                  <i></i> Atual &nbsp; <i class="secondary"></i> Meta
+                </span>
+              </div>
+
+              <svg class="dash-svg" viewBox="0 0 460 170" preserveAspectRatio="none" role="img" aria-label="Gráfico animado de indicadores">
+                <defs>
+                  <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#F5C217" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#F5C217" stop-opacity="0.0"/>
+                  </linearGradient>
+                  <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Horizontal grid lines -->
+                <g stroke="rgba(255,255,255,0.07)" stroke-width="1">
+                  <line x1="0" y1="28" x2="460" y2="28"/>
+                  <line x1="0" y1="68" x2="460" y2="68"/>
+                  <line x1="0" y1="108" x2="460" y2="108"/>
+                  <line x1="0" y1="148" x2="460" y2="148"/>
+                </g>
+
+                <!-- Secondary comparison line (Meta) -->
+                <path id="chartMetaLine" class="chart-meta-line" d="M 16 122 L 102 104 L 188 94 L 274 86 L 360 72 L 444 60" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2" stroke-dasharray="5 5"/>
+
+                <!-- Gold area fill -->
+                <path id="chartGoldArea" d="M 16 132 L 102 114 L 188 100 L 274 74 L 360 56 L 444 26 L 444 160 L 16 160 Z" fill="url(#goldArea)"/>
+
+                <!-- Primary gold trend line -->
+                <path id="chartGoldLine" class="chart-gold-line" d="M 16 132 L 102 114 L 188 100 L 274 74 L 360 56 L 444 26" fill="none" stroke="#F5C217" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#goldGlow)"/>
+
+                <!-- Nodes -->
+                <g id="chartNodes" fill="#F5C217">
+                  <circle cx="16" cy="132" r="4"/>
+                  <circle cx="102" cy="114" r="4"/>
+                  <circle cx="188" cy="100" r="4"/>
+                  <circle cx="274" cy="74" r="4"/>
+                  <circle cx="360" cy="56" r="4"/>
+                  <circle cx="444" cy="26" r="5.5" stroke="#07080A" stroke-width="2"/>
+                </g>
+              </svg>
+
+              <div class="dash-months" aria-hidden="true">
+                <span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span><span>Dez</span>
+              </div>
+            </div>
+
+            <!-- Live source footer -->
+            <div class="dash-footer">
+              <div class="source-pills">
+                <span>ERP Omie</span>
+                <span>CRM</span>
+                <span>Planilhas</span>
+                <span>SQL</span>
+              </div>
+              <span class="dash-status">Atualizado automaticamente</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 1: DASHBOARDS & BI + OMIE ==================== -->
+    <section class="section" id="dashboards">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">01 / BUSINESS INTELLIGENCE</span>
+          <h2>O quanto a sua operação pode ser melhor com dados?</h2>
+          <p>
+            Projetos personalizados com os indicadores necessários para a sua empresa —
+            informações claras e atualizadas que auxiliam a decisão todos os dias.
+          </p>
+        </div>
+
+        <div class="bento-bi">
+          <!-- Main BI Card -->
+          <article class="card spotlight-card reveal">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-4 3 3 6-7"/></svg>
+            </div>
+            <h3>Indicadores e dashboards personalizados</h3>
+            <p>
+              Consolidamos todas as fontes de dados da sua operação em painéis visuais sob medida,
+              eliminando planilhas soltas e relatórios manuais demorados.
+            </p>
+
+            <div class="integration-flow" aria-label="Fontes integradas">
+              <div class="flow-chip">ERP</div>
+              <div class="flow-chip">CRM</div>
+              <div class="flow-chip">Planilhas</div>
+              <div class="flow-chip">Bancos de Dados</div>
+              <div class="flow-chip highlight">Painel Data99</div>
+            </div>
+            <a href="dashboards-erp-omie.html" class="service-link-inline">
+              Explorar Dashboards &amp; BI para ERP Omie →
+            </a>
+          </article>
+
+          <!-- Omie Specialist Highlight Card -->
+          <article class="card card-featured spotlight-card reveal" style="--delay: 120ms">
+            <div class="featured-badge">Especialidade Data99</div>
+            <h3>Somos especialistas no ERP Omie</h3>
+            <p>
+              Construímos dashboards integrados ao <strong>ERP Omie</strong>, personalizados de acordo
+              com a necessidade da sua operação e <strong>atualizados automaticamente</strong>.
+            </p>
+
+            <ul class="feature-list">
+              <li>
+                <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></svg>
+                Atualização automática em tempo real
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></svg>
+                Entrega rápida e ágil
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></svg>
+                Custo acessível para sua operação
+              </li>
+            </ul>
+
+            <a
+              href="https://wa.me/5551995827368?text=Ol%C3%A1!%20Tenho%20interesse%20em%20dashboards%20personalizados%20%2F%20integra%C3%A7%C3%A3o%20com%20ERP%20Omie."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Quero um dashboard personalizado
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: SISTEMAS WEB & APPS MOBILE ==================== -->
+    <section class="section section-alt" id="sistemas">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">02 / SISTEMAS SOB MEDIDA</span>
+          <h2>Sistemas Web e Aplicativos Mobile</h2>
+          <p>
+            Quer controlar seus processos e precisa de um aplicativo simples, direto,
+            com os seus parâmetros e integrado ao seu sistema atual?
+          </p>
+        </div>
+
+        <div class="modules-grid">
+          <article class="module-card spotlight-card reveal" style="--delay: 0ms">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6M9 12h6M9 16h4"/></svg>
+            </div>
+            <h3>Ordens de Serviço</h3>
+            <p>Gestão de chamados, execução em campo e comprovações conectadas ao seu ERP.</p>
+          </article>
+
+          <article class="module-card spotlight-card reveal" style="--delay: 70ms">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
+            <h3>PCP</h3>
+            <p>Planejamento e controle de produção com apontamentos ágeis e visibilidade real.</p>
+          </article>
+
+          <article class="module-card spotlight-card reveal" style="--delay: 140ms">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/></svg>
+            </div>
+            <h3>Vendas</h3>
+            <p>Pedidos, metas e acompanhamento comercial direto na palma da mão da equipe.</p>
+          </article>
+
+          <article class="module-card spotlight-card reveal" style="--delay: 210ms">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <h3>Financeiro</h3>
+            <p>Controles, aprovações e fluxos financeiros moldados exatamente à sua regra de negócio.</p>
+          </article>
+
+          <article class="module-card spotlight-card reveal" style="--delay: 280ms">
+            <div class="module-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M14 17.5h7M17.5 14v7"/></svg>
+            </div>
+            <h3>Projetos</h3>
+            <p>Etapas, responsáveis e entregas acompanhados com clareza do início ao fechamento.</p>
+          </article>
+
+          <!-- CTA Card closing the 3x2 symmetric grid -->
+          <article class="module-card module-card-cta reveal" style="--delay: 350ms">
+            <span class="cta-kicker">Integrado ao seu sistema atual</span>
+            <h3>Tem um processo específico?</h3>
+            <p>Desenvolvemos com os seus parâmetros, sem excesso de telas e direto ao ponto.</p>
+            <a
+              href="https://wa.me/5551995827368?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20sobre%20um%20Sistema%20Web%20ou%20Aplicativo%20Mobile%20sob%20medida."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline-gold"
+            >
+              Conversar sobre meu app →
+            </a>
+            <a href="sistemas-e-apps.html" class="service-link-inline">
+              Ver página de Sistemas &amp; Apps →
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: AUTOMAÇÕES ==================== -->
+    <section class="section" id="automacoes">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">03 / AUTOMAÇÕES</span>
+          <h2>Elimine tarefas repetitivas</h2>
+          <p>
+            Precisa de integração entre sistemas, planilhas ou tornar automáticas tarefas manuais
+            que tomam tempo da sua equipe? Converse com o nosso time e explique a sua ideia.
+          </p>
+        </div>
+
+        <div class="steps-track">
+          <div class="steps-line" aria-hidden="true">
+            <div class="steps-pulse"></div>
+          </div>
+
+          <article class="step-card spotlight-card reveal" style="--delay: 0ms">
+            <div class="step-num">01</div>
+            <h3>Você explica a rotina</h3>
+            <p>Mapeamos as tarefas manuais, planilhas repetitivas e sistemas que hoje não se conversam.</p>
+          </article>
+
+          <article class="step-card spotlight-card reveal" style="--delay: 130ms">
+            <div class="step-num">02</div>
+            <h3>Integramos e automatizamos</h3>
+            <p>Conectamos ERPs, planilhas, APIs e bancos de dados para que tudo rode de forma automática.</p>
+          </article>
+
+          <article class="step-card spotlight-card reveal" style="--delay: 260ms">
+            <div class="step-num">03</div>
+            <h3>Sua equipe ganha tempo</h3>
+            <p>Menos retrabalho e erro humano — seu time foca nas decisões que realmente geram resultado.</p>
+          </article>
+        </div>
+
+        <div class="section-cta reveal">
+          <a
+            href="https://wa.me/5551995827368?text=Ol%C3%A1!%20Quero%20automatizar%20tarefas%20ou%20integrar%20sistemas%20na%20minha%20empresa."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-lg"
+          >
+            Explicar minha ideia no WhatsApp
+          </a>
+          <div style="margin-top: 0.9rem;">
+            <a href="automacoes.html" class="service-link-inline">
+              Ver detalhes sobre Automações &amp; Integrações →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3.5: BLOG & INSIGHTS (SEO) ==================== -->
+    <section class="section section-alt" id="blog">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header">
+            <span class="section-eyebrow">04 / BLOG &amp; CONTEÚDOS</span>
+            <h2>Conteúdos práticos sobre dados, Omie e automações</h2>
+            <p>Artigos pensados para gestores que querem transformar dados em resultado real.</p>
+          </div>
+          <a href="blog.html" class="btn btn-outline-gold">
+            Ver todos os artigos →
+          </a>
+        </div>
+
+        <div class="blog-grid">
+          <article class="blog-card spotlight-card reveal" style="--delay: 0ms">
+            <div class="blog-meta">
+              <span class="blog-cat">BI &amp; ERP Omie</span>
+              <span class="blog-time">5 min de leitura</span>
+            </div>
+            <h3>
+              <a href="blog/dashboards-integrados-erp-omie.html">
+                Dashboards integrados ao ERP Omie: como automatizar indicadores em tempo real
+              </a>
+            </h3>
+            <p>
+              Veja como substituir planilhas manuais por painéis atualizados automaticamente direto do Omie.
+            </p>
+            <div class="blog-card-footer">
+              <span class="blog-time">03 Dez 2026</span>
+              <a href="blog/dashboards-integrados-erp-omie.html" class="read-more">Ler artigo →</a>
+            </div>
+          </article>
+
+          <article class="blog-card spotlight-card reveal" style="--delay: 100ms">
+            <div class="blog-meta">
+              <span class="blog-cat">Sistemas &amp; Apps</span>
+              <span class="blog-time">4 min de leitura</span>
+            </div>
+            <h3>
+              <a href="blog/aplicativo-ordens-de-servico-integrado-erp.html">
+                Aplicativo de ordens de serviço sob medida: por que integrar ao seu ERP atual
+              </a>
+            </h3>
+            <p>
+              Como aplicativos simples e diretos aceleram Ordens de Serviço, PCP, Vendas e Financeiro.
+            </p>
+            <div class="blog-card-footer">
+              <span class="blog-time">01 Dez 2026</span>
+              <a href="blog/aplicativo-ordens-de-servico-integrado-erp.html" class="read-more">Ler artigo →</a>
+            </div>
+          </article>
+
+          <article class="blog-card spotlight-card reveal" style="--delay: 200ms">
+            <div class="blog-meta">
+              <span class="blog-cat">Automações</span>
+              <span class="blog-time">4 min de leitura</span>
+            </div>
+            <h3>
+              <a href="blog/como-eliminar-planilhas-manuais-com-automacoes.html">
+                Como eliminar planilhas manuais e tarefas repetitivas com automações
+              </a>
+            </h3>
+            <p>
+              Descubra processos que consomem horas da sua equipe e podem rodar no piloto automático.
+            </p>
+            <div class="blog-card-footer">
+              <span class="blog-time">27 Nov 2026</span>
+              <a href="blog/como-eliminar-planilhas-manuais-com-automacoes.html" class="read-more">Ler artigo →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3.8: FAQ (SEO + CONVERSÃO) ==================== -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">PERGUNTAS FREQUENTES</span>
+          <h2>Dúvidas comuns sobre nossos projetos</h2>
+          <p>Respostas rápidas sobre integração com ERP Omie, aplicativos sob medida e automações.</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <details class="faq-item" open>
+            <summary>Os dashboards da Data99 se integram automaticamente ao ERP Omie?</summary>
+            <p>
+              Sim. Somos especialistas no <strong>ERP Omie</strong> e construímos dashboards personalizados
+              integrados diretamente ao sistema, com atualização automática e entrega ágil com custo acessível.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Preciso trocar meu ERP atual para ter um sistema web ou aplicativo mobile?</summary>
+            <p>
+              Não. Desenvolvemos sistemas web e aplicativos mobile simples, diretos e com os seus parâmetros,
+              conectados ao ERP, CRM ou banco de dados que sua empresa já utiliza hoje.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Quais áreas podem ser atendidas pelos sistemas e aplicativos sob medida?</summary>
+            <p>
+              Criamos soluções sob medida para <strong>Ordens de Serviço, PCP, Vendas, Financeiro e Projetos</strong>,
+              sempre moldadas à rotina real da sua equipe.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>Quais tarefas manuais podem ser automatizadas?</summary>
+            <p>
+              Integramos sistemas, planilhas, ERPs e bancos de dados para eliminar digitação duplicada,
+              exportação manual de relatórios e tarefas repetitivas que tomam tempo do seu time.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: CONTATO ==================== -->
+    <section class="section section-contact" id="contato">
+      <div class="container">
+        <div class="contact-shell reveal">
+          <!-- Left: Brand & Direct Channels -->
+          <div class="contact-info">
+            <img src="assets/logo-data99.svg" alt="Data99" class="contact-logo" width="150" height="65">
+            <h2>Vamos conversar sobre o seu projeto?</h2>
+            <p>
+              Fale diretamente com o nosso time pelo WhatsApp, e-mail ou redes sociais e conte o
+              desafio da sua operação.
+            </p>
+
+            <div class="contact-links">
+              <a
+                href="https://wa.me/5551995827368?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Data99."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-pill"
+              >
+                <span class="pill-icon whatsapp" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.99c-.24.69-1.41 1.31-1.97 1.39-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.31.31-.13.61.17.3.78 1.28 1.67 2.08 1.15 1.03 2.12 1.35 2.42 1.5.3.15.47.12.64-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.17 1.41Z"/></svg>
+                </span>
+                <div>
+                  <span class="pill-label">WhatsApp</span>
+                  <strong>(51) 9 9582-7368</strong>
+                </div>
+              </a>
+
+              <a href="mailto:marcelo@data99.com.br" class="contact-pill">
+                <span class="pill-icon email" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm18 1-10 6L2 7"/></svg>
+                </span>
+                <div>
+                  <span class="pill-label">E-mail</span>
+                  <strong>marcelo@data99.com.br</strong>
+                </div>
+              </a>
+            </div>
+
+            <div class="social-row">
+              <a
+                href="https://www.instagram.com/data99.com.br"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-btn"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+                Instagram
+              </a>
+
+              <a
+                href="https://www.linkedin.com/company/data99-brasil"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-btn"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.94 8.5H3.56V19.5h3.38V8.5ZM5.25 3A1.97 1.97 0 1 0 5.3 6.94 1.97 1.97 0 0 0 5.25 3ZM20.44 13.02c0-3.32-1.77-4.86-4.14-4.86-1.91 0-2.76 1.05-3.24 1.78V8.5H9.69c.04.99 0 11 0 11h3.37v-6.14c0-.33.02-.66.12-.89.26-.66.86-1.34 1.87-1.34 1.32 0 1.85 1 1.85 2.48V19.5h3.37v-6.48h.17Z"/></svg>
+                LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Quick WhatsApp Message Composer -->
+          <form class="contact-form" id="whatsappForm" novalidate>
+            <h3>Envie sua ideia em segundos</h3>
+            <p class="form-hint">Preencha abaixo para iniciar uma conversa já pronta no WhatsApp.</p>
+
+            <div class="field">
+              <label for="nome">Seu nome</label>
+              <input type="text" id="nome" name="nome" placeholder="Ex.: João Silva" autocomplete="name" required>
+            </div>
+
+            <div class="field">
+              <label for="empresa">Empresa</label>
+              <input type="text" id="empresa" name="empresa" placeholder="Nome da sua empresa" autocomplete="organization">
+            </div>
+
+            <div class="field">
+              <label for="assunto">O que você busca?</label>
+              <select id="assunto" name="assunto">
+                <option value="Dashboards e BI / ERP Omie">Dashboards &amp; BI / Especialistas ERP Omie</option>
+                <option value="Sistemas Web e Aplicativos Mobile">Sistemas Web e Aplicativos Mobile</option>
+                <option value="Automações e Integrações">Automações e Integrações</option>
+                <option value="Outro projeto de dados">Outro projeto de dados</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="mensagem">Conte brevemente sua necessidade</label>
+              <textarea id="mensagem" name="mensagem" rows="3" placeholder="Ex.: Queremos integrar nossos indicadores do ERP Omie em um painel automático..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              Iniciar conversa no WhatsApp
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo-data99.svg" alt="Data99" width="96" height="41">
+        <span>Dados. Insights. Decisões.</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="dashboards-erp-omie.html">Dashboards Omie</a>
+        <a href="sistemas-e-apps.html">Sistemas &amp; Apps</a>
+        <a href="automacoes.html">Automações</a>
+        <a href="blog.html">Blog</a>
+        <a href="https://www.instagram.com/data99.com.br" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.linkedin.com/company/data99-brasil" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+
+      <p class="footer-copy">© <span id="year">2026</span> Data99. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a
+    href="https://wa.me/5551995827368?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Data99%20e%20gostaria%20de%20conversar."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="whatsapp-fab"
+    aria-label="Falar com a Data99 no WhatsApp"
+  >
+    <span class="fab-ring" aria-hidden="true"></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.99c-.24.69-1.41 1.31-1.97 1.39-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.31.31-.13.61.17.3.78 1.28 1.67 2.08 1.15 1.03 2.12 1.35 2.42 1.5.3.15.47.12.64-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.17 1.41Z"/></svg>
+    <span class="fab-label">WhatsApp</span>
+  </a>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Blog Data99 — Dados, Insights e Decisões</title>
+    <link>https://data99.com.br/blog.html</link>
+    <description>Conteúdos práticos sobre Business Intelligence, dashboards integrados ao ERP Omie, aplicativos sob medida e automações operacionais.</description>
+    <language>pt-br</language>
+    <atom:link href="https://data99.com.br/feed.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Fri, 04 Dec 2026 10:30:00 -0300</lastBuildDate>
+
+    <item>
+      <title>DRE gerencial automática no ERP Omie: como acompanhar margem e lucro sem planilhas</title>
+      <link>https://data99.com.br/blog/dre-gerencial-automatica-erp-omie.html</link>
+      <guid>https://data99.com.br/blog/dre-gerencial-automatica-erp-omie.html</guid>
+      <pubDate>Fri, 04 Dec 2026 10:00:00 -0300</pubDate>
+      <category>BI &amp; ERP Omie</category>
+      <description>Veja como transformar os lançamentos do ERP Omie em uma DRE gerencial visual, por centro de custo e atualizada automaticamente.</description>
+    </item>
+
+    <item>
+      <title>PCP integrado ao ERP: como eliminar o papel no apontamento de produção</title>
+      <link>https://data99.com.br/blog/integracao-pcp-erp-apontamento-producao.html</link>
+      <guid>https://data99.com.br/blog/integracao-pcp-erp-apontamento-producao.html</guid>
+      <pubDate>Fri, 04 Dec 2026 09:30:00 -0300</pubDate>
+      <category>Sistemas &amp; Apps</category>
+      <description>Entenda como um aplicativo simples de apontamento no chão de fábrica sincroniza estoque e prazos direto com o seu ERP.</description>
+    </item>
+
+    <item>
+      <title>Dashboards integrados ao ERP Omie: como automatizar indicadores em tempo real</title>
+      <link>https://data99.com.br/blog/dashboards-integrados-erp-omie.html</link>
+      <guid>https://data99.com.br/blog/dashboards-integrados-erp-omie.html</guid>
+      <pubDate>Thu, 03 Dec 2026 10:00:00 -0300</pubDate>
+      <category>BI &amp; ERP Omie</category>
+      <description>Veja como transformar dados do ERP Omie em painéis automáticos de faturamento, margem, inadimplência e operação sem depender de planilhas manuais.</description>
+    </item>
+
+    <item>
+      <title>Aplicativo de ordens de serviço sob medida: por que integrar ao seu ERP atual</title>
+      <link>https://data99.com.br/blog/aplicativo-ordens-de-servico-integrado-erp.html</link>
+      <guid>https://data99.com.br/blog/aplicativo-ordens-de-servico-integrado-erp.html</guid>
+      <pubDate>Tue, 01 Dec 2026 10:00:00 -0300</pubDate>
+      <category>Sistemas &amp; Apps</category>
+      <description>Entenda como aplicativos web e mobile simples, desenhados com os parâmetros da sua empresa, eliminam retrabalho em Ordens de Serviço, PCP, Vendas e Financeiro.</description>
+    </item>
+
+    <item>
+      <title>Como eliminar planilhas manuais e tarefas repetitivas com automações entre sistemas</title>
+      <link>https://data99.com.br/blog/como-eliminar-planilhas-manuais-com-automacoes.html</link>
+      <guid>https://data99.com.br/blog/como-eliminar-planilhas-manuais-com-automacoes.html</guid>
+      <pubDate>Fri, 27 Nov 2026 10:00:00 -0300</pubDate>
+      <category>Automações</category>
+      <description>Descubra quais rotinas administrativas e operacionais podem ser integradas automaticamente para poupar horas da sua equipe todas as semanas.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 156" fill="none" role="img" aria-label="Data99">
+  <!-- Subtle chart gridlines -->
+  <g stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1">
+    <line x1="28" y1="14" x2="332" y2="14"/>
+    <line x1="28" y1="30" x2="332" y2="30"/>
+    <line x1="28" y1="46" x2="332" y2="46"/>
+    <line x1="28" y1="62" x2="332" y2="62"/>
+  </g>
+  <!-- White trend line 1 (upper) -->
+  <polyline points="42,46 112,30 182,38 252,20 316,18" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- White trend line 2 (lower crossing) -->
+  <polyline points="42,66 112,48 182,22 252,32 316,28" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Gold Data99 hero trend line rising to peak -->
+  <polyline points="42,54 112,62 182,44 252,50 316,10" stroke="#F5C217" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- White data nodes -->
+  <g fill="#FFFFFF">
+    <circle cx="42" cy="46" r="4.2"/>
+    <circle cx="112" cy="30" r="4.2"/>
+    <circle cx="182" cy="38" r="4.2"/>
+    <circle cx="252" cy="20" r="4.2"/>
+    <circle cx="316" cy="18" r="4.2"/>
+    <circle cx="42" cy="66" r="4.2"/>
+    <circle cx="112" cy="48" r="4.2"/>
+    <circle cx="182" cy="22" r="4.2"/>
+    <circle cx="252" cy="32" r="4.2"/>
+    <circle cx="316" cy="28" r="4.2"/>
+  </g>
+  <!-- Gold data nodes -->
+  <g fill="#F5C217">
+    <circle cx="42" cy="54" r="4.6"/>
+    <circle cx="112" cy="62" r="4.6"/>
+    <circle cx="182" cy="44" r="4.6"/>
+    <circle cx="252" cy="50" r="4.6"/>
+    <circle cx="316" cy="10" r="5.2"/>
+  </g>
+
+  <!-- Wordmark DATA 99 -->
+  <text x="14" y="138" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="74" letter-spacing="3" fill="#FFFFFF">DATA</text>
+  <text x="252" y="138" font-family="'Space Grotesk', 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="74" letter-spacing="1" fill="#F5C217">99</text>
+</svg>

@@ -928,13 +928,14 @@ def render_carousel(
         render_slide_5(carousel_data["slide5"], S=S),
     ]
 
-    png_paths: List[str] = []
+    jpg_paths: List[str] = []
     rgb_slides: List[Image.Image] = []
     for i, slide in enumerate(raw_slides, start=1):
         final_img = slide.convert("RGB").resize((1080, 1350), Image.LANCZOS)
-        p = os.path.join(out_dir, f"slide-{i}.png")
-        final_img.save(p, "PNG", optimize=True)
-        png_paths.append(p)
+        # Instagram Graph API strictly requires JPEG (.jpg) for carousel containers
+        p = os.path.join(out_dir, f"slide-{i}.jpg")
+        final_img.save(p, "JPEG", quality=94, subsampling=0, optimize=True)
+        jpg_paths.append(p)
         rgb_slides.append(final_img)
 
     pdf_path = os.path.join(out_dir, "carrossel-linkedin.pdf")
@@ -945,7 +946,7 @@ def render_carousel(
         save_all=True,
         append_images=rgb_slides[1:],
     )
-    return png_paths, pdf_path
+    return jpg_paths, pdf_path
 
 
 DEMO_CAROUSEL = {

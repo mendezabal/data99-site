@@ -46,7 +46,7 @@ jobs:
           EXCLUDE_TOPIC: ${{ github.event.inputs.exclude_topic || '' }}
         run: python .github/scripts/generate_weekly_draft.py
 
-      - name: Criar branch de rascunho e abrir Pull Request
+      - name: Publicar prévia não listada (/drafts/) e abrir Pull Request
         id: create_pr
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,6 +59,14 @@ jobs:
 
           git config user.name "Data99 Bot"
           git config user.email "marcelo@data99.com.br"
+
+          # 1. Publicar apenas a prévia não listada em /drafts/<slug>/ na main
+          #    (não aparece no blog.html, sitemap.xml nem no Google, mas garante imagens e prévia 100% no ar!)
+          git add "drafts/${SLUG}/"
+          git commit -m "chore(preview): adicionar prévia não listada de ${SLUG}"
+          git push origin main
+
+          # 2. Criar branch de rascunho a partir da main atualizada (zero conflito no merge!)
           git checkout -b "$BRANCH"
           git add assets/ blog/ blog.html sitemap.xml feed.xml .github/state/
           git commit -m "draft(blog): ${TITLE}"
@@ -68,7 +76,7 @@ jobs:
             --base main \
             --head "$BRANCH" \
             --title "Rascunho Semanal: ${TITLE}" \
-            --body "Rascunho automático gerado pela automação de segunda-feira da Data99. Aprove pelo botão no e-mail do Make.com ou faça merge manual deste PR.")
+            --body "Rascunho automático gerado pela automação de segunda-feira da Data99. Prévia: https://data99.com.br/drafts/${SLUG}/preview.html")
 
           PR_NUMBER=$(echo "$PR_URL" | grep -oE '[0-9]+$')
           echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
@@ -76,7 +84,7 @@ jobs:
           echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
           echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
-      - name: Notificar Make.com para enviar e-mail de aprovação 1-clique
+      - name: Aguardar prévia no ar e notificar Make.com
         env:
           MAKE_DRAFT_WEBHOOK_URL: ${{ secrets.MAKE_DRAFT_WEBHOOK_URL }}
           PR_NUMBER: ${{ steps.create_pr.outputs.pr_number }}

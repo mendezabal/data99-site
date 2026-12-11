@@ -19,6 +19,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 import unicodedata
 import urllib.parse
@@ -813,6 +814,31 @@ def main() -> None:
         cover_abs_url=f"{SITE_URL}/{cover_rel_root}",
     )
     (REPO_ROOT / "blog" / f"{slug}.html").write_text(article_html, encoding="utf-8")
+
+    # Build unlisted preview bundle under drafts/<slug>/ (noindex, blocked in robots.txt)
+    # so email previews & live article review work 100% on https://data99.com.br without Deploy Previews.
+    draft_dir = REPO_ROOT / "drafts" / slug
+    draft_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(cover_abs_path, draft_dir / "cover.jpg")
+    for i in range(1, 6):
+        shutil.copy2(social_dir_abs / f"slide-{i}.jpg", draft_dir / f"slide-{i}.jpg")
+    shutil.copy2(social_dir_abs / "carrossel-linkedin.pdf", draft_dir / "carrossel-linkedin.pdf")
+
+    preview_banner = (
+        '<div style="background:#F5C217;color:#07080A;text-align:center;padding:10px 16px;'
+        'font-family:sans-serif;font-weight:700;font-size:14px;position:sticky;top:0;z-index:999;">'
+        'MODO PRÉVIA (RASCUNHO) — Este artigo ainda NÃO está publicado em data99.com.br/blog.html'
+        '</div>'
+    )
+    preview_html = (
+        article_html
+        .replace('<meta name="color-scheme" content="dark">', '<meta name="robots" content="noindex, nofollow">\n  <meta name="color-scheme" content="dark">', 1)
+        .replace(f'src="../{cover_rel_root}"', 'src="cover.jpg"')
+        .replace('href="../', 'href="../../')
+        .replace('src="../', 'src="../../')
+        .replace('<body>', f'<body>\n  {preview_banner}', 1)
+    )
+    (draft_dir / "preview.html").write_text(preview_html, encoding="utf-8")
 
     update_blog_index(slug, blog, today, cover_rel_root)
     update_sitemap(slug, today)

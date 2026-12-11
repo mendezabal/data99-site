@@ -43,13 +43,14 @@ jobs:
             --linkedin-url "$LINKEDIN_URL" \
             --instagram-url "$INSTAGRAM_URL"
 
-      - name: Commit e push para main (Netlify publica automaticamente)
+      - name: Limpar pasta temporária de prévia e publicar atualização
         env:
           SLUG: ${{ github.event.inputs.slug }}
         run: |
           git config user.name "Data99 Bot"
           git config user.email "marcelo@data99.com.br"
-          git add "blog/${SLUG}.html"
+          rm -rf "drafts/${SLUG}"
+          git add -A "blog/${SLUG}.html" "drafts/"
           if git diff --cached --quiet; then
             echo "Sem alterações para commitar."
           else

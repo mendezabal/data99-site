@@ -6,7 +6,16 @@
     <description>Conteúdos práticos sobre Business Intelligence, dashboards integrados ao ERP Omie, aplicativos sob medida e automações operacionais.</description>
     <language>pt-br</language>
     <atom:link href="https://data99.com.br/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Fri, 04 Dec 2026 10:30:00 -0300</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 10:04:28 -0300</lastBuildDate>
+
+    <item>
+      <title>Maturidade em compras e IA: como proteger a margem e a rentabilidade</title>
+      <link>https://data99.com.br/blog/ia-e-maturidade-em-compras-rentabilidade-nas-empresas.html</link>
+      <guid>https://data99.com.br/blog/ia-e-maturidade-em-compras-rentabilidade-nas-empresas.html</guid>
+      <pubDate>Fri, 11 Dec 2026 10:04:28 -0300</pubDate>
+      <category>IA na Gestão</category>
+      <description>Entenda como unir maturidade em compras, dados confiáveis do ERP e automações com IA para aumentar a rentabilidade e evitar perdas na sua empresa.</description>
+    </item>
 
     <item>
       <title>DRE gerencial automática no ERP Omie: como acompanhar margem e lucro sem planilhas</title>

@@ -50,6 +50,7 @@ jobs:
         id: create_pr
         env:
           GH_TOKEN: ${{ github.token }}
+          NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
         run: |
           SLUG=$(python -c "import json; print(json.load(open('.github/state/latest_draft.json', encoding='utf-8'))['slug'])")
           TITLE=$(python -c "import json; print(json.load(open('.github/state/latest_draft.json', encoding='utf-8'))['title'])")
@@ -65,6 +66,11 @@ jobs:
           git add "drafts/${SLUG}/"
           git commit -m "chore(preview): adicionar prévia não listada de ${SLUG}"
           git push origin main
+
+          # Dispara Build Hook da Netlify se configurado (garantia extra de deploy imediato)
+          if [ -n "${NETLIFY_BUILD_HOOK_URL:-}" ]; then
+            curl -fsSL -X POST -d '{}' "$NETLIFY_BUILD_HOOK_URL" || true
+          fi
 
           # 2. Criar branch de rascunho a partir da main atualizada (zero conflito no merge!)
           git checkout -b "$BRANCH"

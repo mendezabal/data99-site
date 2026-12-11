@@ -46,6 +46,7 @@ jobs:
       - name: Limpar pasta temporária de prévia e publicar atualização
         env:
           SLUG: ${{ github.event.inputs.slug }}
+          NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
         run: |
           git config user.name "Data99 Bot"
           git config user.email "marcelo@data99.com.br"
@@ -56,4 +57,7 @@ jobs:
           else
             git commit -m "chore(blog): adicionar links do LinkedIn e Instagram em ${SLUG}"
             git push origin main
+            if [ -n "${NETLIFY_BUILD_HOOK_URL:-}" ]; then
+              curl -fsSL -X POST -d '{}' "$NETLIFY_BUILD_HOOK_URL" || true
+            fi
           fi

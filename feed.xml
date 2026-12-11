@@ -6,7 +6,16 @@
     <description>Conteúdos práticos sobre Business Intelligence, dashboards integrados ao ERP Omie, aplicativos sob medida e automações operacionais.</description>
     <language>pt-br</language>
     <atom:link href="https://data99.com.br/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Fri, 04 Dec 2026 10:30:00 -0300</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 10:14:20 -0300</lastBuildDate>
+
+    <item>
+      <title>IA no ERP: O que Muda na Gestão Financeira e Operacional das PMEs</title>
+      <link>https://data99.com.br/blog/ia-no-erp-gestao-pequenas-empresas.html</link>
+      <guid>https://data99.com.br/blog/ia-no-erp-gestao-pequenas-empresas.html</guid>
+      <pubDate>Fri, 11 Dec 2026 10:14:20 -0300</pubDate>
+      <category>IA na Gestão</category>
+      <description>Entenda como a chegada da inteligência artificial aos sistemas de gestão ERP transforma rotinas financeiras, fiscais e operacionais nas PMEs brasileiras.</description>
+    </item>
 
     <item>
       <title>DRE gerencial automática no ERP Omie: como acompanhar margem e lucro sem planilhas</title>

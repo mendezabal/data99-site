@@ -6,7 +6,16 @@
     <description>Conteúdos práticos sobre Business Intelligence, dashboards integrados ao ERP Omie, aplicativos sob medida e automações operacionais.</description>
     <language>pt-br</language>
     <atom:link href="https://data99.com.br/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Fri, 11 Dec 2026 15:22:41 -0300</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 19:11:50 -0300</lastBuildDate>
+
+    <item>
+      <title>Maturidade em IA nas Empresas: O Que Separa os 13% Líderes do Resto do Mercado</title>
+      <link>https://data99.com.br/blog/maturidade-em-ia-empresas-brasileiras-gestao-pme.html</link>
+      <guid>https://data99.com.br/blog/maturidade-em-ia-empresas-brasileiras-gestao-pme.html</guid>
+      <pubDate>Fri, 11 Dec 2026 19:11:50 -0300</pubDate>
+      <category>IA na Gestão</category>
+      <description>Pesquisa aponta que apenas 13% das empresas brasileiras atingiram maturidade em IA. Descubra como dados no ERP sustentam essa evolução na prática.</description>
+    </item>
 
     <item>
       <title>IA no ERP: O Que a Nova Tendência Significa para a Gestão de PMEs</title>

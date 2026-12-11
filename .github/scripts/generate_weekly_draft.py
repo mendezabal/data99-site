@@ -88,7 +88,11 @@ def discover_gemini_models(api_key: str):
 
     live_text: List[str] = []
     live_image: List[str] = []
-    skip_words = ("embedding", "aqa", "tts", "audio", "robotics", "computer-use", "deep-research", "veo", "lyria")
+    skip_words = (
+        "embedding", "aqa", "tts", "audio", "robotics", "computer-use",
+        "deep-research", "veo", "lyria", "neon", "hydrogen", "carbon",
+        "argon", "helium", "xenon", "krypton", "radon",
+    )
 
     for m in models:
         methods = m.get("supportedGenerationMethods") or []
@@ -102,7 +106,7 @@ def discover_gemini_models(api_key: str):
             continue
         if "image" in low:
             live_image.append(raw_name)
-        else:
+        elif "flash" in low or "pro" in low:
             live_text.append(raw_name)
 
     def sort_key(name: str):
@@ -208,7 +212,7 @@ def fetch_recent_news(exclude_titles: List[str], exclude_topic: str = "") -> Lis
 
 def call_gemini_json(api_key: str, prompt: str, models: List[str]) -> Dict:
     last_err = None
-    for model in models[:8]:
+    for model in models[:10]:
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -218,8 +222,8 @@ def call_gemini_json(api_key: str, prompt: str, models: List[str]) -> Dict:
             },
         }
         try:
-            resp = requests.post(endpoint, params={"key": api_key}, json=payload, timeout=90)
-            if resp.status_code in (400, 404, 429):
+            resp = requests.post(endpoint, params={"key": api_key}, json=payload, timeout=50)
+            if resp.status_code in (400, 404, 429, 500, 503):
                 print(f"[info] Modelo texto {model} retornou HTTP {resp.status_code}, tentando próximo...")
                 last_err = f"{model}: HTTP {resp.status_code} {resp.text[:200]}"
                 continue
@@ -227,8 +231,13 @@ def call_gemini_json(api_key: str, prompt: str, models: List[str]) -> Dict:
             body = resp.json()
             text = body["candidates"][0]["content"]["parts"][0]["text"]
             text = re.sub(r"^```json\s*|\s*```$", "", text.strip())
+            parsed = json.loads(text)
+            if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict):
+                parsed = parsed[0]
+            if not isinstance(parsed, dict) or "blog" not in parsed or "carousel" not in parsed:
+                raise ValueError(f"JSON retornado sem chaves esperadas (tipo={type(parsed).__name__})")
             print(f"[ok] Conteúdo JSON gerado via {model}")
-            return json.loads(text)
+            return parsed
         except Exception as exc:
             last_err = exc
             print(f"[warn] Erro no modelo texto {model}: {exc}")

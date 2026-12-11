@@ -2,8 +2,8 @@ name: Data99 — Conteúdo Semanal IA na Gestão
 
 on:
   schedule:
-    # Toda segunda-feira às 07:30 (Horário de Brasília = 10:30 UTC)
-    - cron: "30 10 * * 1"
+    # Toda segunda e quinta-feira às 07:30 (Horário de Brasília = 10:30 UTC)
+    - cron: "30 10 * * 1,4"
   workflow_dispatch:
     inputs:
       exclude_topic:

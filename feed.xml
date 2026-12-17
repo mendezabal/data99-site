@@ -6,7 +6,16 @@
     <description>Conteúdos práticos sobre Business Intelligence, dashboards integrados ao ERP Omie, aplicativos sob medida e automações operacionais.</description>
     <language>pt-br</language>
     <atom:link href="https://data99.com.br/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Tue, 15 Dec 2026 04:51:10 -0300</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 13:46:29 -0300</lastBuildDate>
+
+    <item>
+      <title>Como a Inteligência Artificial Está Elevando o Nível da Gestão Financeira</title>
+      <link>https://data99.com.br/blog/ia-na-gestao-financeira-decisoes-eficientes.html</link>
+      <guid>https://data99.com.br/blog/ia-na-gestao-financeira-decisoes-eficientes.html</guid>
+      <pubDate>Thu, 17 Dec 2026 13:46:29 -0300</pubDate>
+      <category>IA na Gestão</category>
+      <description>Entenda como a IA aplicada à gestão financeira transforma dados do seu ERP em decisões estratégicas, aumentando a eficiência operacional da sua empresa.</description>
+    </item>
 
     <item>
       <title>Agentes de IA na Cobrança de PMEs: Como Automatizar e Proteger seu Caixa</title>

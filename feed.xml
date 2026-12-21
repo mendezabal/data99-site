@@ -6,7 +6,16 @@
     <description>Conteúdos práticos sobre Business Intelligence, dashboards integrados ao ERP Omie, aplicativos sob medida e automações operacionais.</description>
     <language>pt-br</language>
     <atom:link href="https://data99.com.br/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 17 Dec 2026 13:46:29 -0300</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 16:53:49 -0300</lastBuildDate>
+
+    <item>
+      <title>IA Própria na Gestão: Como Inovar sem Expor o Conhecimento da Empresa</title>
+      <link>https://data99.com.br/blog/risco-ia-propria-seguranca-conhecimento-corporativo.html</link>
+      <guid>https://data99.com.br/blog/risco-ia-propria-seguranca-conhecimento-corporativo.html</guid>
+      <pubDate>Mon, 21 Dec 2026 16:53:49 -0300</pubDate>
+      <category>IA na Gestão</category>
+      <description>Descubra como adotar inteligência artificial e automações integradas ao ERP garantindo a governança e a segurança total dos dados da sua empresa.</description>
+    </item>
 
     <item>
       <title>Como a Inteligência Artificial Está Elevando o Nível da Gestão Financeira</title>

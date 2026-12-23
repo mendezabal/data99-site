@@ -16,6 +16,7 @@ import base64
 import datetime as dt
 import email.utils
 import html
+import io
 import json
 import os
 import re
@@ -25,9 +26,10 @@ import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set, Tuple
 
 import requests
+from PIL import Image
 
 # Allow importing sibling render_visuals.py
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -244,8 +246,115 @@ def call_gemini_json(api_key: str, prompt: str, models: List[str]) -> Dict:
     raise RuntimeError(f"Falha ao chamar Gemini API (texto): {last_err}")
 
 
-def call_gemini_image(api_key: str, image_prompt_en: str, out_raw_path: Path, models: List[str]) -> Optional[str]:
-    """Generate a clean credibility-focused editorial photo using Gemini native image models."""
+def _validate_and_save_photo(img_bytes: bytes, out_raw_path: Path) -> Optional[str]:
+    """Verify bytes decode as a sharp wide photograph before saving."""
+    if not img_bytes or len(img_bytes) < 20000:
+        return None
+    try:
+        with Image.open(io.BytesIO(img_bytes)) as im:
+            w, h = im.size
+            if w < 700 or h < 380:
+                return None
+            out_raw_path.parent.mkdir(parents=True, exist_ok=True)
+            im.convert("RGB").save(out_raw_path, "JPEG", quality=93)
+            return str(out_raw_path)
+    except Exception:
+        return None
+
+
+def fetch_pexels_photo(query: str, out_raw_path: Path, used_urls: Set[str]) -> Tuple[Optional[str], str]:
+    """Layer 2: Free Pexels Editorial Photography API (requires optional PEXELS_API_KEY secret)."""
+    pexels_key = os.getenv("PEXELS_API_KEY", "").strip()
+    if not pexels_key:
+        return None, ""
+    queries = [query, "modern corporate office laptop analytics", "business strategy meeting executive"]
+    headers = {"Authorization": pexels_key, "User-Agent": "Data99BlogBot/1.0"}
+    for q in dict.fromkeys(q.strip() for q in queries if q and q.strip()):
+        try:
+            resp = requests.get(
+                "https://api.pexels.com/v1/search",
+                params={"query": q, "orientation": "landscape", "size": "large", "per_page": 15},
+                headers=headers,
+                timeout=20,
+            )
+            if resp.status_code != 200:
+                print(f"[info] Pexels retornou HTTP {resp.status_code}")
+                continue
+            for photo in resp.json().get("photos", []):
+                src_url = (photo.get("src") or {}).get("large2x") or (photo.get("src") or {}).get("large") or ""
+                if not src_url or src_url in used_urls:
+                    continue
+                img_resp = requests.get(src_url, headers={"User-Agent": "Data99BlogBot/1.0"}, timeout=25)
+                if img_resp.status_code == 200:
+                    saved = _validate_and_save_photo(img_resp.content, out_raw_path)
+                    if saved:
+                        print(f"[ok] Foto editorial única obtida via Pexels ({q}): {src_url}")
+                        return saved, src_url
+        except Exception as exc:
+            print(f"[warn] Erro Pexels ({q}): {exc}")
+    return None, ""
+
+
+def fetch_openverse_photo(query: str, out_raw_path: Path, used_urls: Set[str]) -> Tuple[Optional[str], str]:
+    """Layer 3: Keyless Openverse Commercial Wide Photography API (free, zero API key needed)."""
+    queries = [
+        query,
+        "modern office laptop business",
+        "corporate meeting executive office",
+        "finance analytics desk technology",
+        "data center server technology modern",
+    ]
+    api_headers = {"User-Agent": "Data99BlogBot/1.0 (https://data99.com.br)"}
+    dl_headers = {"User-Agent": "Data99BlogBot/1.0 (https://data99.com.br)", "Accept": "image/*,*/*;q=0.8"}
+
+    for q in dict.fromkeys(q.strip() for q in queries if q and q.strip()):
+        try:
+            resp = requests.get(
+                "https://api.openverse.org/v1/images/",
+                params={"q": q, "license_type": "commercial", "aspect_ratio": "wide", "page_size": 20},
+                headers=api_headers,
+                timeout=20,
+            )
+            if resp.status_code != 200:
+                continue
+            for item in resp.json().get("results", []):
+                u = (item.get("url") or "").strip()
+                if not u or u in used_urls:
+                    continue
+                if (item.get("width") or 0) < 800:
+                    continue
+                ext = u.lower().split("?")[0]
+                if not ext.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                    continue
+                try:
+                    img_resp = requests.get(u, headers=dl_headers, timeout=18)
+                    if img_resp.status_code == 200:
+                        saved = _validate_and_save_photo(img_resp.content, out_raw_path)
+                        if saved:
+                            print(f"[ok] Foto editorial única obtida via Openverse ({q}): {u}")
+                            return saved, u
+                except Exception:
+                    continue
+        except Exception as exc:
+            print(f"[warn] Erro Openverse ({q}): {exc}")
+    return None, ""
+
+
+def call_gemini_image(
+    api_key: str,
+    image_prompt_en: str,
+    photo_query_en: str,
+    out_raw_path: Path,
+    models: List[str],
+    used_urls: Set[str],
+) -> Tuple[Optional[str], str]:
+    """
+    Acquire a 100% unique, credibility-focused editorial blog cover photo:
+      1. Gemini Native Image API (if key has image quota enabled)
+      2. Pexels API (if optional PEXELS_API_KEY secret is set)
+      3. Openverse Commercial Photography API (free, zero API key, anti-repeat)
+      4. None -> render_blog_cover() renders one of 6 unique Dark Tech editorial compositions.
+    """
     full_prompt = (
         f"{image_prompt_en}. "
         "Editorial corporate photography for a premium B2B management and data analytics blog. "
@@ -254,34 +363,45 @@ def call_gemini_image(api_key: str, image_prompt_en: str, out_raw_path: Path, mo
         "ultra realistic 35mm photography. STRICTLY NO text, NO letters, NO numbers, NO logos, "
         "NO watermarks, NO glowing sci-fi holograms or robot clichés. Landscape 16:9 composition."
     )
-    for model in models[:5]:
+    for model in models[:4]:
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        payload = {
-            "contents": [{"parts": [{"text": full_prompt}]}],
-            "generationConfig": {
-                "responseModalities": ["IMAGE"],
-            },
-        }
-        try:
-            resp = requests.post(endpoint, params={"key": api_key}, json=payload, timeout=90)
-            if resp.status_code in (400, 403, 404, 429):
-                print(f"[info] Modelo imagem {model} retornou HTTP {resp.status_code}, tentando fallback...")
-                continue
-            resp.raise_for_status()
-            data = resp.json()
-            for cand in data.get("candidates", []):
-                for part in cand.get("content", {}).get("parts", []):
-                    inline = part.get("inlineData") or part.get("inline_data")
-                    if inline and inline.get("data"):
-                        img_bytes = base64.b64decode(inline["data"])
-                        out_raw_path.parent.mkdir(parents=True, exist_ok=True)
-                        out_raw_path.write_bytes(img_bytes)
-                        print(f"[ok] Foto editorial gerada via {model}")
-                        return str(out_raw_path)
-        except Exception as exc:
-            print(f"[warn] Erro ao gerar foto via {model}: {exc}")
-    print("[info] Usando fallback editorial Dark Tech para capa do blog.")
-    return None
+        for modalities in (["TEXT", "IMAGE"], ["IMAGE"]):
+            payload = {
+                "contents": [{"parts": [{"text": full_prompt}]}],
+                "generationConfig": {"responseModalities": modalities},
+            }
+            try:
+                resp = requests.post(endpoint, params={"key": api_key}, json=payload, timeout=75)
+                if resp.status_code in (400, 403, 404, 429):
+                    print(f"[info] Gemini imagem {model} ({modalities}) HTTP {resp.status_code}: {resp.text[:140]}")
+                    if resp.status_code in (403, 404, 429):
+                        break
+                    continue
+                resp.raise_for_status()
+                data = resp.json()
+                for cand in data.get("candidates", []):
+                    for part in cand.get("content", {}).get("parts", []):
+                        inline = part.get("inlineData") or part.get("inline_data")
+                        if inline and inline.get("data"):
+                            saved = _validate_and_save_photo(base64.b64decode(inline["data"]), out_raw_path)
+                            if saved:
+                                print(f"[ok] Foto editorial gerada via Gemini ({model})")
+                                return saved, f"gemini:{model}"
+            except Exception as exc:
+                print(f"[warn] Erro ao gerar foto via {model}: {exc}")
+
+    # Layer 2: Pexels (optional free API key)
+    saved, src_url = fetch_pexels_photo(photo_query_en, out_raw_path, used_urls)
+    if saved:
+        return saved, src_url
+
+    # Layer 3: Openverse (free, zero API key required)
+    saved, src_url = fetch_openverse_photo(photo_query_en, out_raw_path, used_urls)
+    if saved:
+        return saved, src_url
+
+    print("[info] Usando fallback editorial Dark Tech multi-tema para capa do blog.")
+    return None, ""
 
 
 def build_prompt(news_list: List[Dict], today_str: str, exclude_topic: str) -> str:
@@ -321,6 +441,7 @@ RETORNE EXATAMENTE ESTE JSON VÁLIDO (sem texto fora do JSON):
     "tags": "ia gestao empresas inteligencia artificial bi dashboards erp automacoes",
     "image_caption": "Legenda editorial curta (1 linha) para a imagem de capa do artigo",
     "image_prompt_en": "Editorial photography prompt in English describing a realistic executive/business management scene matching the article topic",
+    "photo_search_query_en": "3 to 4 English stock-photo keywords specific to this article (e.g. 'finance laptop office', 'cybersecurity server room', 'executive boardroom meeting')",
     "intro_paragraphs": [
       "Primeiro parágrafo conectando a notícia recente ao cenário das empresas brasileiras.",
       "Segundo parágrafo aprofundando o porquê de isso importar agora."
@@ -764,6 +885,7 @@ def main() -> None:
 
     history = load_history()
     prev_titles = [h.get("news_title", "") for h in history]
+    used_photo_urls: Set[str] = {h.get("image_source_url", "") for h in history if h.get("image_source_url")}
 
     print("[1/5] Pesquisando notícias recentes sobre IA na gestão...")
     news = fetch_recent_news(prev_titles, exclude_topic=exclude_topic)
@@ -787,13 +909,15 @@ def main() -> None:
     linkedin_caption = (pkg.get("linkedin_caption") or "").replace("{BLOG_URL}", article_url)
     instagram_caption = (pkg.get("instagram_caption") or "").replace("{BLOG_URL}", article_url)
 
-    print(f"[3/5] Gerando foto editorial do blog ({slug})...")
-    raw_photo_tmp = STATE_DIR / f"raw_{slug}.png"
-    raw_photo = call_gemini_image(
+    print(f"[3/5] Obtendo foto editorial única do blog ({slug})...")
+    raw_photo_tmp = STATE_DIR / f"raw_{slug}.jpg"
+    raw_photo, photo_source_url = call_gemini_image(
         api_key,
         blog.get("image_prompt_en", "Modern corporate executive office"),
+        blog.get("photo_search_query_en", "corporate executive office laptop"),
         raw_photo_tmp,
         image_models,
+        used_photo_urls,
     )
 
     cover_rel_root = f"assets/blog/{slug}.jpg"
@@ -803,6 +927,7 @@ def main() -> None:
         raw_photo_path=raw_photo,
         category="IA na Gestão",
         headline=blog["title"],
+        slug=slug,
     )
 
     print("[4/5] Renderizando carrossel (5 PNGs Instagram + PDF LinkedIn)...")
@@ -859,6 +984,7 @@ def main() -> None:
         "blog_title": blog["title"],
         "news_title": selected_news.get("title", ""),
         "news_url": selected_news.get("url", ""),
+        "image_source_url": photo_source_url,
     })
     save_history(history)
 

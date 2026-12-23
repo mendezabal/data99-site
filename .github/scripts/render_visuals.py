@@ -5,6 +5,7 @@ Pure Python + Pillow + NumPy. Identical output on Windows and Ubuntu Linux (GitH
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -345,12 +346,13 @@ def render_blog_cover(
     raw_photo_path: Optional[str] = None,
     category: str = "IA NA GESTÃO",
     headline: str = "",
+    slug: str = "",
 ) -> str:
     """
     Create a 1200x630 credibility-focused editorial cover for data99.com.br/blog.
-    If raw_photo_path is provided (e.g., from Gemini Image API), applies clean editorial grading
-    and subtle vignette + discreet DATA 99 watermark (NO noisy text overlay).
-    Otherwise renders a sleek minimalist Dark Tech editorial banner.
+    If raw_photo_path is provided (Gemini, Pexels, or Openverse), applies clean editorial
+    color-grading + subtle dark vignette + discreet DATA 99 watermark (NO noisy text overlay).
+    Otherwise renders one of 6 distinct Dark Tech editorial visual compositions seeded by slug.
     """
     W, H = 1200, 630
 
@@ -369,21 +371,20 @@ def render_blog_cover(
             top = (sh - new_h) // 2
             src = src.crop((0, top, sw, top + new_h))
         src = src.resize((W, H), Image.LANCZOS)
-        # Subtle editorial polish
-        src = ImageEnhance.Contrast(src).enhance(1.06)
-        src = ImageEnhance.Color(src).enhance(0.95)
+        # Subtle executive editorial grading
+        src = ImageEnhance.Contrast(src).enhance(1.07)
+        src = ImageEnhance.Color(src).enhance(0.92)
+        src = ImageEnhance.Brightness(src).enhance(0.94)
         img = src.convert("RGBA")
 
         # Soft editorial edge vignette & bottom gradient for subtle brand integration
         arr = np.zeros((H, W, 4), dtype=np.uint8)
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-        # Bottom gentle dark fade (bottom 30%)
-        bottom_fade = np.clip((yy - H * 0.65) / (H * 0.35), 0.0, 1.0) ** 1.4
-        # Corner vignette
+        bottom_fade = np.clip((yy - H * 0.62) / (H * 0.38), 0.0, 1.0) ** 1.35
         nx = (xx - W / 2.0) / (W / 2.0)
         ny = (yy - H / 2.0) / (H / 2.0)
-        vignette = np.clip((nx * nx + ny * ny - 0.55) * 0.45, 0.0, 0.42)
-        alpha = np.clip(np.maximum(bottom_fade * 0.62, vignette), 0.0, 0.72)
+        vignette = np.clip((nx * nx + ny * ny - 0.50) * 0.48, 0.0, 0.46)
+        alpha = np.clip(np.maximum(bottom_fade * 0.66, vignette), 0.0, 0.74)
         arr[:, :, 0] = BG[0]
         arr[:, :, 1] = BG[1]
         arr[:, :, 2] = BG[2]
@@ -392,13 +393,12 @@ def render_blog_cover(
 
         # Discreet gold hairline along bottom + subtle DATA 99 watermark bottom-right
         def draw_editorial_mark(d):
-            d.rectangle((0, H - 4, W, H), fill=GOLD + (210,))
-            # Discreet dark pill behind watermark
+            d.rectangle((0, H - 4, W, H), fill=GOLD + (215,))
             d.rounded_rectangle(
                 (W - 196, H - 72, W - 26, H - 20),
                 radius=12,
-                fill=(7, 8, 10, 175),
-                outline=(255, 255, 255, 42),
+                fill=(7, 8, 10, 180),
+                outline=(255, 255, 255, 45),
                 width=1,
             )
             f_wm = load_font(FONT_BOLD, 24)
@@ -408,24 +408,25 @@ def render_blog_cover(
 
         img = composite_layer(img, draw_editorial_mark)
     else:
-        # Clean minimalist Dark Tech editorial fallback (high credibility, zero clutter)
+        # 6 distinct Dark Tech editorial fallback compositions seeded by slug/headline
+        seed_src = (slug or headline or "data99").encode("utf-8")
+        digest = hashlib.sha256(seed_src).digest()
+        variant = digest[0] % 6
         S = 2
-        img = make_grid_and_glow(
-            W * S,
-            H * S,
-            grid_step=64 * S,
-            glows=[
-                (W * S * 0.76, H * S * 0.30, W * S * 0.34, H * S * 0.56, GOLD, 0.16),
-                (W * S * 0.18, H * S * 0.78, W * S * 0.30, H * S * 0.50, (30, 64, 175), 0.12),
-            ],
-        )
 
-        # Clean abstract executive chart motif on right side (credibility aesthetic)
+        glow_presets = [
+            [(W * S * 0.76, H * S * 0.30, W * S * 0.34, H * S * 0.56, GOLD, 0.16), (W * S * 0.18, H * S * 0.78, W * S * 0.30, H * S * 0.50, (30, 64, 175), 0.12)],
+            [(W * S * 0.78, H * S * 0.70, W * S * 0.36, H * S * 0.54, EMERALD, 0.14), (W * S * 0.25, H * S * 0.25, W * S * 0.30, H * S * 0.45, GOLD, 0.11)],
+            [(W * S * 0.72, H * S * 0.45, W * S * 0.36, H * S * 0.52, (56, 189, 248), 0.14), (W * S * 0.15, H * S * 0.75, W * S * 0.30, H * S * 0.48, GOLD, 0.12)],
+            [(W * S * 0.76, H * S * 0.28, W * S * 0.34, H * S * 0.54, GOLD, 0.17), (W * S * 0.78, H * S * 0.80, W * S * 0.26, H * S * 0.40, EMERALD, 0.11)],
+            [(W * S * 0.74, H * S * 0.50, W * S * 0.38, H * S * 0.56, (129, 140, 248), 0.14), (W * S * 0.20, H * S * 0.22, W * S * 0.28, H * S * 0.46, GOLD, 0.11)],
+            [(W * S * 0.78, H * S * 0.32, W * S * 0.34, H * S * 0.56, EMERALD, 0.13), (W * S * 0.22, H * S * 0.80, W * S * 0.32, H * S * 0.52, GOLD, 0.13)],
+        ]
+        img = make_grid_and_glow(W * S, H * S, grid_step=64 * S, glows=glow_presets[variant])
+
         def draw_editorial_fallback(d):
-            # Subtle horizontal editorial accent lines
             d.rectangle((0, H * S - 8 * S, W * S, H * S), fill=GOLD + (220,))
-            # Right abstract analytics glass card
-            rx1, ry1, rx2, ry2 = 710 * S, 84 * S, 1120 * S, 546 * S
+            rx1, ry1, rx2, ry2 = 700 * S, 78 * S, 1124 * S, 552 * S
             d.rounded_rectangle(
                 (rx1, ry1, rx2, ry2),
                 radius=24 * S,
@@ -433,35 +434,92 @@ def render_blog_cover(
                 outline=(255, 255, 255, 55),
                 width=2 * S,
             )
-            for frac in (0.24, 0.44, 0.64, 0.84):
-                gy = ry1 + int((ry2 - ry1) * frac)
-                d.line([(rx1 + 36 * S, gy), (rx2 - 36 * S, gy)], fill=(255, 255, 255, 30), width=2 * S)
 
-            pts_base = [
-                (rx1 + 44 * S, ry2 - 90 * S),
-                (rx1 + 135 * S, ry2 - 124 * S),
-                (rx1 + 225 * S, ry2 - 148 * S),
-                (rx1 + 315 * S, ry2 - 182 * S),
-                (rx2 - 44 * S, ry2 - 208 * S),
-            ]
-            pts_gold = [
-                (rx1 + 44 * S, ry2 - 70 * S),
-                (rx1 + 125 * S, ry2 - 135 * S),
-                (rx1 + 210 * S, ry2 - 175 * S),
-                (rx1 + 295 * S, ry2 - 260 * S),
-                (rx2 - 44 * S, ry1 + 78 * S),
-            ]
-            d.polygon(
-                pts_gold + [(rx2 - 44 * S, ry2 - 44 * S), (rx1 + 44 * S, ry2 - 44 * S)],
-                fill=(245, 194, 23, 42),
-            )
-            draw_thick_polyline(d, pts_base, (255, 255, 255, 170), 3 * S)
-            draw_thick_polyline(d, pts_gold, GOLD + (255,), 6 * S)
-            for idx, (px, py) in enumerate(pts_gold):
-                r = (9 if idx == len(pts_gold) - 1 else 6) * S
-                d.ellipse((px - r, py - r, px + r, py + r), fill=GOLD + (255,))
+            if variant == 0:
+                # Rising trend area chart
+                for frac in (0.24, 0.44, 0.64, 0.84):
+                    gy = ry1 + int((ry2 - ry1) * frac)
+                    d.line([(rx1 + 36 * S, gy), (rx2 - 36 * S, gy)], fill=(255, 255, 255, 30), width=2 * S)
+                pts_base = [(rx1 + 44 * S, ry2 - 90 * S), (rx1 + 135 * S, ry2 - 124 * S), (rx1 + 225 * S, ry2 - 148 * S), (rx1 + 315 * S, ry2 - 182 * S), (rx2 - 44 * S, ry2 - 208 * S)]
+                pts_gold = [(rx1 + 44 * S, ry2 - 70 * S), (rx1 + 125 * S, ry2 - 135 * S), (rx1 + 210 * S, ry2 - 175 * S), (rx1 + 295 * S, ry2 - 260 * S), (rx2 - 44 * S, ry1 + 78 * S)]
+                d.polygon(pts_gold + [(rx2 - 44 * S, ry2 - 44 * S), (rx1 + 44 * S, ry2 - 44 * S)], fill=(245, 194, 23, 42))
+                draw_thick_polyline(d, pts_base, (255, 255, 255, 170), 3 * S)
+                draw_thick_polyline(d, pts_gold, GOLD + (255,), 6 * S)
+                for idx, (px, py) in enumerate(pts_gold):
+                    r = (9 if idx == len(pts_gold) - 1 else 6) * S
+                    d.ellipse((px - r, py - r, px + r, py + r), fill=GOLD + (255,))
+            elif variant == 1:
+                # Grouped bar comparison (manual vs automated)
+                for frac in (0.25, 0.50, 0.75):
+                    gy = ry1 + int((ry2 - ry1) * frac)
+                    d.line([(rx1 + 34 * S, gy), (rx2 - 34 * S, gy)], fill=(255, 255, 255, 26), width=2 * S)
+                heights = [(110, 195), (145, 245), (125, 290), (160, 345)]
+                bw = 30 * S
+                bx = rx1 + 50 * S
+                for h_m, h_a in heights:
+                    d.rounded_rectangle((bx, ry2 - 48 * S - h_m * S, bx + bw, ry2 - 48 * S), radius=8 * S, fill=(255, 255, 255, 75))
+                    d.rounded_rectangle((bx + bw + 10 * S, ry2 - 48 * S - h_a * S, bx + bw * 2 + 10 * S, ry2 - 48 * S), radius=8 * S, fill=GOLD + (235,))
+                    bx += 88 * S
+            elif variant == 2:
+                # Connected AI workflow nodes (ERP -> IA -> BI)
+                nodes = [(rx1 + 92 * S, ry1 + 120 * S, "ERP"), (rx2 - 92 * S, ry1 + 120 * S, "CRM"), (rx1 + 212 * S, ry1 + 245 * S, "IA"), (rx1 + 105 * S, ry2 - 96 * S, "BI"), (rx2 - 105 * S, ry2 - 96 * S, "AUTO")]
+                cx_m, cy_m, _ = nodes[2]
+                for nx_p, ny_p, _ in nodes:
+                    if (nx_p, ny_p) != (cx_m, cy_m):
+                        d.line([(nx_p, ny_p), (cx_m, cy_m)], fill=GOLD + (140,), width=4 * S)
+                f_nd = load_font(FONT_MONO, 20 * S)
+                for idx, (nx_p, ny_p, lbl) in enumerate(nodes):
+                    r = (48 if idx == 2 else 38) * S
+                    fill_c = GOLD + (245,) if idx == 2 else (24, 30, 44, 245)
+                    txt_c = BG + (255,) if idx == 2 else PURE_WHITE + (245,)
+                    d.ellipse((nx_p - r, ny_p - r, nx_p + r, ny_p + r), fill=fill_c, outline=GOLD + (185,), width=3 * S)
+                    tb = d.textbbox((0, 0), lbl, font=f_nd)
+                    d.text((nx_p - (tb[2] - tb[0]) // 2, ny_p - (tb[3] - tb[1]) // 2 - 2 * S), lbl, font=f_nd, fill=txt_c)
+            elif variant == 3:
+                # Executive KPI Bento Matrix (4 glass tiles)
+                f_k1 = load_font(FONT_MONO, 16 * S)
+                f_k2 = load_font(FONT_BOLD, 34 * S)
+                tiles = [
+                    ("EFICIÊNCIA", "+38%", GOLD),
+                    ("TEMPO REAL", "100%", EMERALD),
+                    ("INTEGRAÇÃO", "ERP+IA", PURE_WHITE),
+                    ("DECISÃO", "3x", GOLD),
+                ]
+                tw = (rx2 - rx1 - 76 * S) // 2
+                th = (ry2 - ry1 - 76 * S) // 2
+                for i, (k_lbl, k_val, k_col) in enumerate(tiles):
+                    tx1 = rx1 + 28 * S + (i % 2) * (tw + 20 * S)
+                    ty1 = ry1 + 28 * S + (i // 2) * (th + 20 * S)
+                    d.rounded_rectangle((tx1, ty1, tx1 + tw, ty1 + th), radius=16 * S, fill=(22, 27, 39, 240), outline=(255, 255, 255, 48), width=2 * S)
+                    d.text((tx1 + 22 * S, ty1 + 28 * S), k_lbl, font=f_k1, fill=MUTED + (255,))
+                    d.text((tx1 + 22 * S, ty1 + 78 * S), k_val, font=f_k2, fill=k_col + (255,))
+            elif variant == 4:
+                # Radial score / maturity ring
+                cx_r, cy_r = (rx1 + rx2) // 2, (ry1 + ry2) // 2
+                rad = 148 * S
+                d.ellipse((cx_r - rad, cy_r - rad, cx_r + rad, cy_r + rad), outline=(255, 255, 255, 40), width=22 * S)
+                d.arc((cx_r - rad, cy_r - rad, cx_r + rad, cy_r + rad), start=-90, end=195, fill=GOLD + (245,), width=22 * S)
+                rad2 = 104 * S
+                d.arc((cx_r - rad2, cy_r - rad2, cx_r + rad2, cy_r + rad2), start=-90, end=130, fill=EMERALD + (220,), width=10 * S)
+                f_big = load_font(FONT_BOLD, 54 * S)
+                f_sm = load_font(FONT_MONO, 18 * S)
+                v_txt, s_txt = "IA+BI", "GESTÃO DATA99"
+                vb = d.textbbox((0, 0), v_txt, font=f_big)
+                sb = d.textbbox((0, 0), s_txt, font=f_sm)
+                d.text((cx_r - (vb[2] - vb[0]) // 2, cy_r - 40 * S), v_txt, font=f_big, fill=PURE_WHITE + (255,))
+                d.text((cx_r - (sb[2] - sb[0]) // 2, cy_r + 24 * S), s_txt, font=f_sm, fill=GOLD + (255,))
+            else:
+                # Layered governance / architecture stack
+                layers = [("CAMADA DE DECISÃO • BI & ALERTAS", GOLD, 245), ("INTELIGÊNCIA ARTIFICIAL APLICADA", EMERALD, 225), ("AUTOMAÇÃO DE PROCESSOS & APIs", (56, 189, 248), 215), ("DADOS CONFIÁVEIS • ERP & SISTEMAS", PURE_WHITE, 190)]
+                f_ly = load_font(FONT_MONO, 17 * S)
+                ly = ry1 + 48 * S
+                for lbl, col, a in layers:
+                    d.rounded_rectangle((rx1 + 32 * S, ly, rx2 - 32 * S, ly + 74 * S), radius=14 * S, fill=(22, 27, 39, 242), outline=col + (160,), width=2 * S)
+                    d.rounded_rectangle((rx1 + 32 * S, ly, rx1 + 44 * S, ly + 74 * S), radius=6 * S, fill=col + (a,))
+                    d.text((rx1 + 62 * S, ly + 26 * S), lbl, font=f_ly, fill=PURE_WHITE + (245,))
+                    ly += 98 * S
 
-            # Left clean editorial label & brand mark (minimalist)
+            # Left clean editorial label & headline
             lx = 84 * S
             f_cat = load_font(FONT_MONO, 20 * S)
             cat_str = f"DATA99 INSIGHTS  •  {category.upper()}"

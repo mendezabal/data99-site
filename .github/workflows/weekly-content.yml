@@ -43,6 +43,7 @@ jobs:
       - name: Gerar rascunho semanal (Notícias + Gemini + Blog + Carrossel)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           EXCLUDE_TOPIC: ${{ github.event.inputs.exclude_topic || '' }}
         run: python .github/scripts/generate_weekly_draft.py
 

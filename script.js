@@ -194,9 +194,42 @@
       if (mensagem) linhas.push(`Detalhes: ${mensagem}`);
 
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(linhas.join('\n'))}`;
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'whatsapp_click', {
+          event_category: 'lead',
+          event_label: `form:${assunto || 'contato'}`,
+          page_path: window.location.pathname,
+        });
+      }
       window.open(url, '_blank', 'noopener,noreferrer');
     });
   }
+
+  // 7b. GA4 Lead & Social Click Tracking (WhatsApp, LinkedIn, Instagram)
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (!link || typeof window.gtag !== 'function') return;
+    const href = link.getAttribute('href') || '';
+    if (href.includes('wa.me/5551995827368')) {
+      window.gtag('event', 'whatsapp_click', {
+        event_category: 'lead',
+        event_label: (link.textContent || 'whatsapp').trim().slice(0, 60),
+        page_path: window.location.pathname,
+      });
+    } else if (href.includes('linkedin.com/company/data99')) {
+      window.gtag('event', 'social_click', {
+        event_category: 'social',
+        event_label: 'linkedin',
+        page_path: window.location.pathname,
+      });
+    } else if (href.includes('instagram.com/data99')) {
+      window.gtag('event', 'social_click', {
+        event_category: 'social',
+        event_label: 'instagram',
+        page_path: window.location.pathname,
+      });
+    }
+  });
 
   // 8. Blog category filter + instant keyword search
   const filterButtons = document.querySelectorAll('.filter-pill[data-category]');

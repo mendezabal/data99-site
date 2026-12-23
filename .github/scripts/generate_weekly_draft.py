@@ -613,6 +613,14 @@ def render_article_html(
   <meta name="twitter:image" content="{cover_abs_url}">
 
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PXSSEVXQ3F"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){{dataLayer.push(arguments);}}
+    gtag('js', new Date());
+    gtag('config', 'G-PXSSEVXQ3F');
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
@@ -906,8 +914,10 @@ def main() -> None:
     slug = f"{today.strftime('%Y-%m')}-{base_slug}" if (REPO_ROOT / "blog" / f"{base_slug}.html").exists() else base_slug
     article_url = f"{SITE_URL}/blog/{slug}.html"
 
-    linkedin_caption = (pkg.get("linkedin_caption") or "").replace("{BLOG_URL}", article_url)
-    instagram_caption = (pkg.get("instagram_caption") or "").replace("{BLOG_URL}", article_url)
+    linkedin_url_utm = f"{article_url}?utm_source=linkedin&utm_medium=social&utm_campaign=blog_ia"
+    instagram_url_utm = f"{article_url}?utm_source=instagram&utm_medium=social&utm_campaign=blog_ia"
+    linkedin_caption = (pkg.get("linkedin_caption") or "").replace("{BLOG_URL}", linkedin_url_utm)
+    instagram_caption = (pkg.get("instagram_caption") or "").replace("{BLOG_URL}", instagram_url_utm)
 
     print(f"[3/5] Obtendo foto editorial única do blog ({slug})...")
     raw_photo_tmp = STATE_DIR / f"raw_{slug}.jpg"
@@ -965,7 +975,7 @@ def main() -> None:
         '</div>'
     )
     preview_html = (
-        article_html
+        re.sub(r"  <!-- Google tag \(gtag\.js\) -->.*?</script>\s*<script>.*?</script>\s*", "", article_html, flags=re.DOTALL)
         .replace('<meta name="color-scheme" content="dark">', '<meta name="robots" content="noindex, nofollow">\n  <meta name="color-scheme" content="dark">', 1)
         .replace(f'src="../{cover_rel_root}"', 'src="cover.jpg"')
         .replace('href="../', 'href="../../')

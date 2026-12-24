@@ -6,7 +6,16 @@
     <description>Conteúdos práticos sobre Business Intelligence, dashboards integrados ao ERP Omie, aplicativos sob medida e automações operacionais.</description>
     <language>pt-br</language>
     <atom:link href="https://data99.com.br/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 17 Dec 2026 13:46:29 -0300</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 14:23:31 -0300</lastBuildDate>
+
+    <item>
+      <title>Agentes de IA Integrados ao ERP: Como PMEs Estão Automatizando Rotinas em 2026</title>
+      <link>https://data99.com.br/blog/agentes-de-ia-no-erp-como-pmes-automatizam-rotinas.html</link>
+      <guid>https://data99.com.br/blog/agentes-de-ia-no-erp-como-pmes-automatizam-rotinas.html</guid>
+      <pubDate>Thu, 24 Dec 2026 14:23:31 -0300</pubDate>
+      <category>IA na Gestão</category>
+      <description>Entenda como a integração de agentes de IA nos sistemas ERP e dashboards de BI está eliminando a operação manual e acelerando decisões nas PMEs brasileiras.</description>
+    </item>
 
     <item>
       <title>Como a Inteligência Artificial Está Elevando o Nível da Gestão Financeira</title>

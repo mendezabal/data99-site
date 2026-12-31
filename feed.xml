@@ -6,7 +6,16 @@
     <description>Conteúdos práticos sobre Business Intelligence, dashboards integrados ao ERP Omie, aplicativos sob medida e automações operacionais.</description>
     <language>pt-br</language>
     <atom:link href="https://data99.com.br/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Mon, 28 Dec 2026 17:57:55 -0300</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 14:59:27 -0300</lastBuildDate>
+
+    <item>
+      <title>O Desafio da IA nas Empresas: Como Integrar a Tecnologia à Operação Real</title>
+      <link>https://data99.com.br/blog/desafio-integrar-ia-operacao-empresas.html</link>
+      <guid>https://data99.com.br/blog/desafio-integrar-ia-operacao-empresas.html</guid>
+      <pubDate>Thu, 31 Dec 2026 14:59:27 -0300</pubDate>
+      <category>IA na Gestão</category>
+      <description>Entenda por que o verdadeiro valor da inteligência artificial nas PMEs depende da integração direta aos dados do ERP e rotinas de gestão.</description>
+    </item>
 
     <item>
       <title>Falta de capacitação prática dificulta uso de IA em 48% das empresas</title>
